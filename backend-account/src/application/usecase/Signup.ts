@@ -7,6 +7,7 @@ export default class Signup {
     accountRepository!: AccountRepository;
 
     async execute (input: Input): Promise<Output> {
+        console.log(input);
         const account = Account.build(input);
         await this.accountRepository.saveAccount(account);
         return {

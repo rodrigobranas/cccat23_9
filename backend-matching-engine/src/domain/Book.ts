@@ -32,8 +32,8 @@ export default class Book extends Mediator {
             lowestSell.fill(fillQuantity, fillPrice);
             if (highestBuy.getStatus() === "closed") this.buys.splice(this.buys.indexOf(highestBuy), 1);
             if (lowestSell.getStatus() === "closed") this.sells.splice(this.sells.indexOf(lowestSell), 1);
-            await this.notifyAll("orderFilled", { orderId: highestBuy.getOrderId(), quantity: fillQuantity, price: fillPrice });
-            await this.notifyAll("orderFilled", { orderId: lowestSell.getOrderId(), quantity: fillQuantity, price: fillPrice });
+            await this.notifyAll("orderFilled", { orderId: highestBuy.getOrderId(), marketId: this.marketId, side: "buy", quantity: fillQuantity, price: fillPrice });
+            await this.notifyAll("orderFilled", { orderId: lowestSell.getOrderId(), marketId: this.marketId, side: "sell", quantity: fillQuantity, price: fillPrice });
         }
         
     }

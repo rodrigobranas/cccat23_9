@@ -17,6 +17,8 @@ import GetOrders from "./application/usecase/GetOrders";
 import { OrderDAODatabase } from "./infra/dao/OrderDAO";
 import CreateOrderProjection from "./application/usecase/CreateOrderProjection";
 import UpdateOrderProjection from "./application/usecase/UpdateOrderProjection";
+import UpdateDepthProjection from "./application/usecase/UpdateDepthProjection";
+import GetDepthQuery from "./application/usecase/GetDepthQuery";
 
 async function main () {
     const httpServer = new ExpressAdapter();
@@ -25,8 +27,10 @@ async function main () {
     await queue.connect();
     await queue.setup("orderPlaced", "orderPlaced.executeOrder");
     await queue.setup("orderPlaced", "orderPlaced.createOrderProjection");
+    await queue.setup("orderPlaced", "orderPlaced.updateDepthProjection");
     await queue.setup("orderFilled", "orderFilled.fillOrder");
     await queue.setup("orderFilled", "orderFilled.updateOrderProjection");
+    await queue.setup("orderFilled", "orderFilled.updateDepthProjection");
     await queue.setup("placeOrder", "placeOrder.placeOrder");
     Registry.getInstance().register("httpServer", httpServer);
     Registry.getInstance().register("queue", queue);
@@ -45,6 +49,8 @@ async function main () {
     Registry.getInstance().register("getOrders", new GetOrders());
     Registry.getInstance().register("createOrderProjection", new CreateOrderProjection());
     Registry.getInstance().register("updateOrderProjection", new UpdateOrderProjection());
+    Registry.getInstance().register("updateDepthProjection", new UpdateDepthProjection());
+    Registry.getInstance().register("getDepth", new GetDepthQuery());
     new OrderController();
     httpServer.listen(3000);
 }

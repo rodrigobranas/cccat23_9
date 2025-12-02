@@ -2,9 +2,11 @@ import CreateOrderProjection from "../../application/usecase/CreateOrderProjecti
 import Deposit from "../../application/usecase/Deposit";
 import ExecuteOrder from "../../application/usecase/ExecuteOrder";
 import FillOrder from "../../application/usecase/FillOrder";
+import GetDepth from "../../application/usecase/GetDepth";
 import GetOrder from "../../application/usecase/GetOrder";
 import GetOrders from "../../application/usecase/GetOrders";
 import PlaceOrder from "../../application/usecase/PlaceOrder";
+import UpdateDepthProjection from "../../application/usecase/UpdateDepthProjection";
 import UpdateOrderProjection from "../../application/usecase/UpdateOrderProjection";
 import Order from "../../domain/Order";
 import { inject } from "../di/Registry";
@@ -25,12 +27,16 @@ export default class OrderController {
     executeOrder!: ExecuteOrder;
     @inject("getOrder")
     getOrder!: GetOrder;
+    @inject("getDepth")
+    getDepth!: GetDepth
     @inject("getOrders")
     getOrders!: GetOrders;
     @inject("createOrderProjection")
     createOrderProjection!: CreateOrderProjection;
     @inject("updateOrderProjection")
     updateOrderProjection!: UpdateOrderProjection;
+    @inject("updateDepthProjection")
+    updateDepthProjection!: UpdateDepthProjection;
     @inject("bookGateway")
     bookGateway!: BookGateway;
     @inject("httpServer")
@@ -48,6 +54,10 @@ export default class OrderController {
         });
         this.httpServer.route("get", "/orders/:{orderId}", async (params: any, body: any) => {
             const output = await this.getOrder.execute(params.orderId);
+            return output;
+        });
+        this.httpServer.route("get", "/markets/:{marketId}/depth", async (params: any, body: any) => {
+            const output = await this.getDepth.execute(params.marketId);
             return output;
         });
         this.httpServer.route("get", "/orders", async (params: any, body: any) => {
@@ -100,8 +110,17 @@ export default class OrderController {
         });
         this.queue.consume("orderFilled.updateOrderProjection", async (body: any) => {
             console.log("updateOrderProjection");
-            console.log(body);
             await this.updateOrderProjection.execute(body);
+        });
+        this.queue.consume("orderPlaced.updateDepthProjection", async (body: any) => {
+            console.log("orderPlaced.updateDepthProjection");
+            body.event = "orderPlaced";
+            await this.updateDepthProjection.execute(body);
+        });
+        this.queue.consume("orderFilled.updateDepthProjection", async (body: any) => {
+            console.log("orderFilled.updateDepthProjection");
+            body.event = "orderFilled";
+            await this.updateDepthProjection.execute(body);
         });
     }
 

@@ -56,3 +56,10 @@ create table ccca.order_projection (
 	timestamp timestamptz,
 	primary key (order_id)
 );
+
+create table ccca.depth_projection (
+	market_id text,
+	side text,
+	price numeric,
+	quantity numeric
+);

@@ -1,0 +1,42 @@
+import FormSignup from "../src/domain/FormSignup";
+
+test("Deve testar o signup", async () => {
+    const form = new FormSignup();
+    const events: any[] = [];
+    form.register("confirmed", async (event: any) => {
+        events.push(event);
+    });
+    expect(form.step).toBe(1);
+    expect(form.getProgress()).toBe(0);
+    form.next();
+    expect(form.error).toBe("Please type the name");
+    form.name = "John Doe";
+    expect(form.getProgress()).toBe(25);
+    form.next();
+    expect(form.error).toBe("Please type the email");
+    form.email = "john.doe@gmail.com";
+    expect(form.getProgress()).toBe(50);
+    form.next();
+    expect(form.error).toBe("Please type the document");
+    form.document = "11111111111";
+    expect(form.getProgress()).toBe(75);
+    form.next();
+    expect(form.error).toBe("");
+    expect(form.step).toBe(2);
+    form.confirm();
+    expect(form.error).toBe("Please type the password");
+    form.password = "asdQWE123";
+    form.confirm();
+    expect(form.error).toBe("Please confirm the password");
+    form.confirmPassword = "asdQWE";
+    form.confirm();
+    expect(form.error).toBe("Password and confirm password mismatch");
+    form.confirmPassword = "asdQWE123";
+    form.confirm();
+    expect(form.error).toBe("");
+    expect(events).toHaveLength(1);
+    expect(events[0].name).toBe("John Doe");
+    expect(events[0].email).toBe("john.doe@gmail.com");
+    expect(events[0].document).toBe("11111111111");
+    expect(events[0].password).toBe("asdQWE123");
+});

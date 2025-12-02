@@ -1,4 +1,5 @@
 import axios from "axios";
+import { sleep } from "../src/infra/util/sleep";
 
 test("Deve fazer uma ordem", async () => {
     const input = {
@@ -25,20 +26,21 @@ test("Deve fazer uma ordem", async () => {
         marketId,
         side: "buy",
         quantity: 1,
-        price: 85000
+        price: 84000
     });
     const responsePlaceOrder = await axios.post("http://localhost:3000/place_order", {
         accountId: outputSignup.accountId,
         marketId,
         side: "sell",
         quantity: 1,
-        price: 85000
+        price: 84000
     });
     const outputPlaceOrder = responsePlaceOrder.data;
     // const responseGetOrder = await axios.get(`http://localhost:3000/orders/${outputPlaceOrder.orderId}`);
     // const outputGetOrder = responseGetOrder.data;
     // console.log(outputGetOrder);
-    const responseGetOrders = await axios.get(`http://localhost:3000/orders`);
-    const outputGetOrders = responseGetOrders.data;
-    console.log(outputGetOrders);
+    await sleep(200);
+    const responseGetDepth = await axios.get(`http://localhost:3000/markets/BTC-USD/depth`);
+    const outputGetDepth = responseGetDepth.data;
+    console.log(outputGetDepth);
 });
